@@ -58,11 +58,13 @@ y_test_orig = y_test.copy()
 # Define the hyperparameter search space
 param_grid = dict(
     hidden_layers=[
-        (5,),
-        (10,),
-        (10, 10),
-        (20, 10),
-        (20, 20)
+        (4,),
+        (8,),
+        (16,),
+        (8,8),
+        (16,8),
+        (16,16),
+        (8,8,8)
     ],
 
     activation=[
@@ -103,13 +105,17 @@ if doHPOpt:
     columns = list(param_grid.keys()) + ["target", "NRMSE","NRMSE Std. dev", "RMSE","RMSE Std. Dev"]
     records = []
 
+    #Best parameter records to export\
+    best_score = np.inf
+    best_params = None
+
     # Train and evaluate every hyperparameter combination.
-    # ParameterGrid enables GridSearchCV-type behaviour.
+    # ParameterGrid enables GridSearchCV-type behavior.
     for hyperparameters in ParameterGrid(param_grid):
 
         # Initialize the model
         model = FullyConnectedNeuralNetwork(
-            epochs= 100,
+            epochs= 50,
             verbose=False,
             random_state=0,
             **hyperparameters
@@ -124,6 +130,9 @@ if doHPOpt:
         # Calculate the interquartile range (IQR)
         iqr = np.quantile(y_test, q=0.75, axis=0) - np.quantile(y_test, q=0.25, axis=0)
 
+        #NRMSE scores for that parameter
+        nrmse_values = []
+
         # Calculate performance metrics for each target variable
         for j, target in enumerate(targets):
             # Compute RMSE
@@ -131,6 +140,7 @@ if doHPOpt:
 
             # Compute NRMSE using the IQR for normalization
             nrmse = rmse / iqr[j]
+            nrmse_values.append(nrmse)
 
             # Compute RMSE Standard Devation
             rmse_values = [root_mean_squared_error(y_test[idx, j], y_pred[idx, j]) for idx in [np.random.choice(len(y_test), len(y_test), replace=True) for _ in range(1000)]]
@@ -140,23 +150,26 @@ if doHPOpt:
             record = tuple([hyperparameters[key] for key in columns[:len(hyperparameters)]] + [target, nrmse,nrmse_std, rmse, rmse_std])
             records.append(record)
 
+        #Update to best_params if current set is better
+        mean_nrmse = np.mean(nrmse_values)
+
+        if mean_nrmse < best_score:
+            best_score = mean_nrmse
+            best_params = hyperparameters.copy()
+
         c_iter += 1
         progress_bar(c_iter, n_iters)
 
     df_export = pd.DataFrame.from_records(records, columns=columns)
     df_export.to_csv(os.path.join("tables", "table_grid_search.csv"), index=False)
 
+    print("\nBest Parameters:")
+    print(best_params)
+    print(f"Best mean NRMSE: {best_score:.6f}")
+
 #
 #Following sections does 4-fold validation on optimized model
 #
-
-best_params = dict(
-        hidden_layers=(20,10),
-        activation="sigmoid",
-        learning_rate=0.01,
-        batch_size=32,
-        weight_decay=0.0
-    )
 
 doCV = False
 if doCV:
@@ -172,7 +185,7 @@ if doCV:
         x_train, x_test = x[train_idx], x[test_idx]
         y_train, y_test = y[train_idx], y[test_idx]
 
-        model = FullyConnectedNeuralNetwork(epochs=100, verbose=False, random_state=0, **best_params)
+        model = FullyConnectedNeuralNetwork(epochs=50, verbose=False, random_state=0, **best_params)
 
         model.fit(x_train, y_train)
         y_pred = model.predict(x_test)
@@ -229,16 +242,24 @@ if doCV:
 # Hyperparameter sensitivity analysis (3-fold CV)
 #
 
+best_params = {
+    "hidden_layers": (16, 16),
+    "activation": "sigmoid",
+    "learning_rate": 1e-2,
+    "batch_size": 32,
+    "weight_decay": 1e-3
+}
+
 doSensitivity = True
 if doSensitivity:
 
     sensitivity_grid = {
         "hidden_layers": [
-            (5,),
-            (10,),
-            (20,10), #optimal
-            (20,20),
-            (50,50)
+            (4,),
+            (16,),
+            (16,16), #optimal
+            (16,16,16),
+            (32,32,32)
         ],
 
         "activation": [
@@ -265,11 +286,11 @@ if doSensitivity:
         ],
 
         "weight_decay": [
-            0.0, #optimal
-            1e-6,
             1e-5,
             1e-4,
-            1e-3
+            1e-3, #optimal
+            1e-2,
+            1e-1
         ]
     }
 
@@ -292,7 +313,7 @@ if doSensitivity:
                 y_train, y_test = y[train_idx], y[test_idx]
 
                 model = FullyConnectedNeuralNetwork(
-                    epochs=100,
+                    epochs=50,
                     verbose=False,
                     random_state=0,
                     **params
@@ -421,7 +442,7 @@ if doSensitivity:
 
     print(df_sensitivity_summary)
 
-doPoly = True
+doPoly = False
 if doPoly:
     # model is created. polynomial features' degree is undefined to be optimized later
     polymodel = make_pipeline(StandardScaler(), PolynomialFeatures(include_bias=False), LinearRegression())

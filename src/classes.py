@@ -142,7 +142,7 @@ class FullyConnectedNeuralNetwork:
             loss_train = self.train_iteration(dataloader_train)
             loss_valid = self.valid_iteration(x_valid, y_valid)
 
-            # add validation loss to history
+            # Add validation loss to history
             self.loss_train_history.append(loss_train)
             self.loss_valid_history.append(loss_valid)
 
