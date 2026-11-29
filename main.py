@@ -95,7 +95,7 @@ param_grid = dict(
     ]
 )
 
-doHPOpt = False
+doHPOpt = True
 if doHPOpt:
     # Track iterations for progress bar
     c_iter = 0
@@ -171,7 +171,7 @@ if doHPOpt:
 #Following sections does 4-fold validation on optimized model
 #
 
-doCV = False
+doCV = True
 if doCV:
     kf = KFold(n_splits=4, shuffle=True, random_state=0)
 
@@ -442,7 +442,7 @@ if doSensitivity:
 
     print(df_sensitivity_summary)
 
-doPoly = False
+doPoly = True
 if doPoly:
     # model is created. polynomial features' degree is undefined to be optimized later
     polymodel = make_pipeline(StandardScaler(), PolynomialFeatures(include_bias=False), LinearRegression())
