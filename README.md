@@ -110,7 +110,14 @@ NRMSE provides a direct comparison of the predictions which is needed because th
 
 #### Training and Validation Loss ####
 Figure 1 illustrates the training loss and validation loss across all100 epochs for each of the four cross-validation folds.
-INSERT FIGURE
+
+<p align="center">
+  <img src="figures/figure_4fold_learning_curves.png" alt="Four-Fold Cross-Validation Learning Curves" width="800">
+</p>
+<p align="center">
+  <em>Figure 1: Learning curves obtained from four-fold cross-validation.</em>
+</p>
+
 Across all four folds, both the training and validation loss drop sharply after 10-15 epochs, then drop gradually between 20 and 30 epochs before plateauing around epoch 40. Neither curve continues to drop significantly past around epoch 40, confirming that 50 epochs is sufficient for full convergence.
 In folds 2,3 and 4, the validation loss tracks the training loss very closely throughout training with very little divergence. While there is a gap between the validation and training loss for Fold 1, the gap remains constant which indicates the chosen design prevents overfitting.
 ### Hyperparameter Impact Analysis ###
@@ -118,31 +125,60 @@ To examine the impact of each hyperparameter individually on model error, an ana
 #### Hidden Layers ####
 Five hidden layer architectures were compared: (4,), (16,), (16,16), (16,16,16) and (32,32,32).
 
-FIGURE
+<p align="center">
+  <img src="figures/figure_hidden_layers_sensitivity.png" alt="Hidden Layers Sensitivity Analysis" width="800">
+</p>
+<p align="center">
+  <em>Figure 2: Effect of hidden layers on mean NRMSE.</em>
+</p>
 
 A single hidden layer with 4 neurons resulted in the highest error and in a large fold-to-fold variance across all three targets. The error was specifically notable for the specific production rate (NRMSE = 0.72) and the specific growth rate (NRMSE = 0.69). Increasing to 16 neurons resulted in a substantial decrease in error (NRMSE = 0.50 and 0.45, respectively).
 Transitioning to the two-layer architecture further dropped the error sharply across all targets. NRMSE was approximately 0.46 for the specific production rate, 0.39 for the growth rate, and 0.29 for the death rate. Expanding further yielded nearly identical accuracy before a slight increase in error occurs at (32,32) indicating that more complex architecture in the model has high costs for diminishing rewards. Therefore, there would be higher computational time 
 #### Activation ####
 Evaluating the influence of 4 different activation functions on the model (sigmoid, tanh, relu and leakyrelu) demonstrated that model performance is only mildly influenced by the activation when the other hyperparameters are optimized.
 
-FIGURE
+<p align="center">
+  <img src="figures/figure_activation_sensitivity.png" alt="Activation Function Sensitivity Analysis" width="800">
+</p>
+<p align="center">
+  <em>Figure 3: Effect of activation function on mean NRMSE.</em>
+</p>
 
 Sigmoid achieved the lowest Mean NRMSE across all three targets (approximately 0.462 for production rate, 0.397 for growth rate and 0.293 for the death rate), just barely outperforming the other three activations. This may therefore be a suitable activation function for modelling biological systems where processes change incrementally. Similarly, however, if the inputs are either very large or small then the sigmoid function can experience issues with vanishing gradients; potentially resulting in a slower rate of training (Glorot & Bengio, 2010). As there was only slight variation in performance between different activation functions, it appears that the type of activation function used was less significant than the overall set of hyperparameters.
 #### Learning Rate ####
 Five learning rates were tested (0.0001, 0.001, 0.01, 0.05 and 0.1) and produced a U-shaped error curve centred around 0.01 for all three target variables.
 
-FIGURE
+<p align="center">
+  <img src="figures/figure_learning_rate_sensitivity.png" alt="Learning Rate Sensitivity Analysis" width="800">
+</p>
+<p align="center">
+  <em>Figure 4: Effect of learning rate on mean NRMSE.</em>
+</p>
 
 The smallest learning rate (0.0001) shows the highest error for all three rates. This is due to weight updates being too small resulting in underfitting and non-convergence. The NRMSE was approximately 0.65 for the specific production rate, 0.63 for the growth rate and 0.36 for the death rate.
 The optimal regime was between 0.001 and 0.01. Increasing the learning rate to 0.001 caused the error to drop sharply ( mean NRMSE = 0.465, 0.410, 0.300 for production, growth, and death rate respectively) and the minimum error was reached at a learning rate of 0.01 (mean NRMSE = 0.460 for production rate, 0.391 for growth rate and 0.295 for death rate).
 Pushing past this optimal regime caused the error to climb for all target rates, reflecting weight updates are overshooting and causing oscillations.
 #### Batch Size ####
 Batch size, similar to activation, had minimal impact on the model error. Batch size was varied across 8, 16, 32, 64 and 128.
-FIGURE
+
+<p align="center">
+  <img src="figures/figure_batch_size_sensitivity.png" alt="Batch Size Sensitivity Analysis" width="800">
+</p>
+<p align="center">
+  <em>Figure 5: Effect of batch size on mean NRMSE.</em>
+</p>
+
 For the range of examined values of batch size there was very little influence on the NRMSE of the model.  The smallest batch size showed slightly a slightly higher mean NRMSE than larger batch sizes for all three rates. While larger batch sizes had marginally lower mean NRMSE values there was a slight increase in mean NRMSE of specific production rate in the largest batch size when compared to the one before it and an increase in specific growth rate mean NRMSE beyond 32. Regardless, the low difference in mean NRMSE between batch sizes greater than 8 signify that the batch size can be selected primarily to reduce computation costs without sacrificing accuracy. Hence with future models using a batch size of 64 or 128 would be more advantageous.
 #### Weight Decay ####
 The optimal baseline weight decay of 1e-4 was compared with values of 1e-5, 1e-3, 1e-2 and 0.1.
-FIGURE
+
+<p align="center">
+  <img src="figures/figure_weight_decay_sensitivity.png" alt="Weight Decay Sensitivity Analysis" width="800">
+</p>
+<p align="center">
+  <em>Figure 6: Effect of weight decay on mean NRMSE.</em>
+</p>
+
 For weight decay, the RMSE remained relatively consistent across values ranging from 1e-5 to 1e-3. However, a noticeable increase in RMSE occurred as the weight decay approached 1e-1. This suggests that excessive weight decay can negatively affect model performance by imposing too much regularization, penalizing larger network weights and potentially limiting the model's ability to capture complex relationships within the data. Furthermore, the lack of change in RMSE as weight decay decrease indicates that possibly making weight decay go to zero, may help simplify the model, without creating too much change.
 ### Next Steps ###
 In the current model, computational resources limit optimization, validation and the error influence analysis. With greater computational resources, the search and validation workflow could be expanded.
