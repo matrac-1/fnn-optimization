@@ -80,28 +80,28 @@ Rather than distributing the levels equally to each hyperparameter, the levels w
 #### Optimal Hyperparameter Values ####
 From the evaluated configurations the following hyperparameter set achieved the lowest error and was selected as the baseline model for subsequent cross-validation and impact analyses.
 
-Hyperparameter	Search Space	Optimal Value
-
-hidden_layers	(4,), (8,), (8, 8), (16, 8), (16, 16), (8, 8,8)	(16, 16)
-
-activation	relu, leakyrelu, tanh, sigmoid	sigmoid
-
-learning_rate	1e-2, 1e-3, 1e-4	1e-2
-
-batch_size	32, 128, 512, 2048	32
-
-weight_decay	0, 1e-5, 1e-4, 1e-3	1e-4
+| Hyperparameter | Search Space                                     | Optimal Value |
+| -------------- | ------------------------------------------------ | ------------- |
+| hidden_layers  | (4,), (8,), (8, 8), (16, 8), (16, 16), (8, 8, 8) | (16, 16)      |
+| activation     | relu, leakyrelu, tanh, sigmoid                   | sigmoid       |
+| learning_rate  | 1e-2, 1e-3, 1e-4                                 | 1e-2          |
+| batch_size     | 32, 128, 512, 2048                               | 32            |
+| weight_decay   | 0, 1e-5, 1e-4, 1e-3                              | 1e-4          |
 
 This configuration was selected because it minimized the RMSE and stand deviation of RMSE across all three target variables production rate, growth rate, and death rate. The standard error of RMSE was also considered to assess the variability in prediction error, helping ensure that the selected configuration provided consistent performance across the targets. This set of hyperparameters was therefore used as the baseline for the subsequent cross-validation and sensitivity analyses, allowing the influence of individual hyperparameters to be investigated while keeping the remaining parameters fixed.
 ### Model Evaluation ###
 To evaluate how the selected optimal hyperparameters perform in the neural network, 4-fold cross-validation was performed.
 #### Cross-Validation Error ####
 Table 2 summarizes the mean and standard deviation of the Root Mean Squared Error (RMSE) and normalized RMSE (NRMSE) across all four folds for each target kinetic rate.
-Target	RMSE_Mean	RMSE_Std	NRMSE_Mean	NRMSE_Std
-Specific Death Rate [d^-1]	0.00325	1.25e-05	0.2904	0.0254
-Specific Growth Rate [d^-1]	0.02637	0.00032	0.3980	0.0036
-Specific Production Rate [pg cell^-1 d^-1]	2.4705	0.0283	0.4638	0.0029
+
+| Target                                   | RMSE_Mean | RMSE_Std | NRMSE_Mean | NRMSE_Std |
+| ---------------------------------------- | --------- | -------- | ---------- | --------- |
+| Specific Death Rate [d⁻¹]                | 0.00325   | 1.25e-05 | 0.2904     | 0.0254    |
+| Specific Growth Rate [d⁻¹]               | 0.02637   | 0.00032  | 0.3980     | 0.0036    |
+| Specific Production Rate [pg cell⁻¹ d⁻¹] | 2.4705    | 0.0283   | 0.4638     | 0.0029    |
+
 Note: Full unrounded values can be found in tables/table_4fold_cv_summary.csv
+
 The error values for each fold of each parameter can be found in tables/table_4fold_cv_results.csv
 
 NRMSE provides a direct comparison of the predictions which is needed because the three target variables span difference units and magnitudes.
@@ -117,16 +117,22 @@ In folds 2,3 and 4, the validation loss tracks the training loss very closely th
 To examine the impact of each hyperparameter individually on model error, an analysis was conducted using 3-foled cross-validation while changing one hyperparameter at a time. Four hyperparameters were fixed at their optimal baseline value while 5 different values were compared for the target hyperparameter. Fold-level and aggregated metrics (RMSE and NRMSE) are recorded in tables/table_hyperparameter_sensitivity_raw.csv and tables/table_hyperparameter_sensitivity_summary.csv
 #### Hidden Layers ####
 Five hidden layer architectures were compared: (4,), (16,), (16,16), (16,16,16) and (32,32,32).
+
 FIGURE
+
 A single hidden layer with 4 neurons resulted in the highest error and in a large fold-to-fold variance across all three targets. The error was specifically notable for the specific production rate (NRMSE = 0.72) and the specific growth rate (NRMSE = 0.69). Increasing to 16 neurons resulted in a substantial decrease in error (NRMSE = 0.50 and 0.45, respectively).
 Transitioning to the two-layer architecture further dropped the error sharply across all targets. NRMSE was approximately 0.46 for the specific production rate, 0.39 for the growth rate, and 0.29 for the death rate. Expanding further yielded nearly identical accuracy before a slight increase in error occurs at (32,32) indicating that more complex architecture in the model has high costs for diminishing rewards. Therefore, there would be higher computational time 
 #### Activation ####
 Evaluating the influence of 4 different activation functions on the model (sigmoid, tanh, relu and leakyrelu) demonstrated that model performance is only mildly influenced by the activation when the other hyperparameters are optimized.
+
 FIGURE
+
 Sigmoid achieved the lowest Mean NRMSE across all three targets (approximately 0.462 for production rate, 0.397 for growth rate and 0.293 for the death rate), just barely outperforming the other three activations. This may therefore be a suitable activation function for modelling biological systems where processes change incrementally. Similarly, however, if the inputs are either very large or small then the sigmoid function can experience issues with vanishing gradients; potentially resulting in a slower rate of training (Glorot & Bengio, 2010). As there was only slight variation in performance between different activation functions, it appears that the type of activation function used was less significant than the overall set of hyperparameters.
 #### Learning Rate ####
 Five learning rates were tested (0.0001, 0.001, 0.01, 0.05 and 0.1) and produced a U-shaped error curve centred around 0.01 for all three target variables.
+
 FIGURE
+
 The smallest learning rate (0.0001) shows the highest error for all three rates. This is due to weight updates being too small resulting in underfitting and non-convergence. The NRMSE was approximately 0.65 for the specific production rate, 0.63 for the growth rate and 0.36 for the death rate.
 The optimal regime was between 0.001 and 0.01. Increasing the learning rate to 0.001 caused the error to drop sharply ( mean NRMSE = 0.465, 0.410, 0.300 for production, growth, and death rate respectively) and the minimum error was reached at a learning rate of 0.01 (mean NRMSE = 0.460 for production rate, 0.391 for growth rate and 0.295 for death rate).
 Pushing past this optimal regime caused the error to climb for all target rates, reflecting weight updates are overshooting and causing oscillations.
@@ -148,16 +154,14 @@ The neural network model was compared against a classic polynomial regression mo
 
 Side-by-Side Performance Comparison
 
-Target Variable	Metric	Polynomial Regression	Fully connected neural network
-
-Specific Growth Rate []	RMSE	0.02661	0.02637
-	NRMSE	0.3971	0.3980
-  
-Specific Death Rate []	RMSE	0.00328	0.00325
-	NRMSE	0.2736	0.2904
-  
-Specific Production Rate []	RMSE	2.5782	2.4705
-	NRMSE	0.4828	0.4638
+| Target Variable             | Metric | Polynomial Regression | Fully Connected Neural Network |
+| --------------------------- | ------ | --------------------- | ------------------------------ |
+| Specific Growth Rate        | RMSE   | 0.02661               | 0.02637                        |
+|                             | NRMSE  | 0.3971                | 0.3980                         |
+| Specific Death Rate         | RMSE   | 0.00328               | 0.00325                        |
+|                             | NRMSE  | 0.2736                | 0.2904                         |
+| Specific Production Rate    | RMSE   | 2.5782                | 2.4705                         |
+|                             | NRMSE  | 0.4828                | 0.4638                         |
 
 The fully connected neural network outperformed the polynomial regression on Specific Production Rate and Specific Growth Rate. On Specific Death Rate, the neural network achieved a slightly lower RMSE while the polynomial regression achieved a lower NRMSE. However, given the higher standard deviation associated with the Specific Death Rate, both models perform roughly comparatively.
 A polynomial regression has significantly lower computational requirements and trains rapidly. This implies that using a standard polynomial model should be probably considered over the neural work made here for the as for mentioned reasons. However, as the number of features and targets increases, higher-degree polynomial regressions struggle to cleanly predict the three kinetic rates simultaneously while maintaining low overall error, perhaps using a neural network would be more advantageous.
